@@ -40,6 +40,11 @@ def _env_list(name, default=None):
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def _normalize_origins(origins):
+    """Normalize configured web origins, which must not include a trailing slash."""
+    return [origin.strip().rstrip("/") for origin in origins if origin and origin.strip()]
+
+
 def _env_bool(name, default=False):
     raw = os.getenv(name)
     if raw is None:
@@ -85,7 +90,7 @@ ALLOWED_HOSTS = _env_list(
     ["localhost", "127.0.0.1", "ree-backend.onrender.com"],
 )
 
-CSRF_TRUSTED_ORIGINS = _env_list(
+CSRF_TRUSTED_ORIGINS = _normalize_origins(_env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     [
         "https://deluxe-syrniki-e613e6.netlify.app",
@@ -94,7 +99,7 @@ CSRF_TRUSTED_ORIGINS = _env_list(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ],
-)
+))
 
 
 # Application definition
@@ -210,7 +215,7 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Allow frontend dev server to call the API (CORS)
-CORS_ALLOWED_ORIGINS = _env_list(
+CORS_ALLOWED_ORIGINS = _normalize_origins(_env_list(
     "DJANGO_CORS_ALLOWED_ORIGINS",
     [
         "https://deluxe-syrniki-e613e6.netlify.app",
@@ -221,7 +226,7 @@ CORS_ALLOWED_ORIGINS = _env_list(
         "http://localhost:5174",
         "http://127.0.0.1:5174",
     ],
-)
+))
 CORS_ALLOW_CREDENTIALS = _env_bool("DJANGO_CORS_ALLOW_CREDENTIALS", True)
 CORS_ALLOW_HEADERS = list(default_headers) + [
     "x-openrouter-model",
